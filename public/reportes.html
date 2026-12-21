@@ -18,6 +18,27 @@
     #tabla-reporte.con-historial th.col-extra,
     #tabla-reporte.con-historial td.col-extra { display: table-cell; }
     #tabla-reporte.con-historial col.col-extra { display: table-column; }
+    #tabla-reporte th.col-extra { background: #0F6E8C; }   /* calidad de agua: tono distinto */
+
+    /* Fila de HOY (laguna abierta) */
+    #tabla-reporte tr.fila-laguna.abierta > td { background: #EFF6FF; border-bottom: 2px solid #2563EB; }
+    #tabla-reporte tr.fila-laguna.abierta > td:first-child { box-shadow: inset 4px 0 0 #2563EB; }
+    #tabla-reporte tr.fila-laguna.abierta > td:nth-child(2) { font-weight: 700; color: #1E3A8A; }
+    #tabla-reporte tr.fila-laguna.abierta > td:nth-child(2)::after {
+      content: "HOY"; margin-left: .5rem; padding: .1rem .45rem; border-radius: 999px;
+      background: #2563EB; color: #fff; font-size: .65rem; font-weight: 700; letter-spacing: .04em; vertical-align: middle;
+    }
+
+    /* Filas de historial */
+    #tabla-reporte tr.fila-hist-dato > td {
+      padding: .5rem .7rem; text-align: center; font-size: .85rem; color: #334155;
+      background: #F8FAFC; border-bottom: 1px solid #E2E8F0;
+    }
+    #tabla-reporte tr.fila-hist-dato:nth-of-type(even) > td { background: #FFFFFF; }
+    #tabla-reporte tr.fila-hist-dato > td:first-child { box-shadow: inset 4px 0 0 #BFDBFE; }
+    #tabla-reporte tr.fila-hist-dato > td.hist-fecha { white-space: nowrap; font-weight: 600; color: #64748B; }
+    #tabla-reporte tr.fila-hist-dato > td.hist-msg { text-align: left; padding: .8rem 1rem; }
+    #tabla-reporte tr.fila-hist-dato.ultima > td { border-bottom: 2px solid #BFDBFE; }
   </style>
 </head>
 <body data-page="reportes">

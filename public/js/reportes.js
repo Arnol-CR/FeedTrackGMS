@@ -225,7 +225,7 @@ async function toggleHistorial(indice, idEstanque) {
     limpiarHistoriales();
     fila.style.display = 'none';
     boton.textContent = '+';
-    filasLaguna.forEach(tr => { tr.style.display = ''; });
+    filasLaguna.forEach(tr => { tr.style.display = ''; tr.classList.remove('abierta'); });
     tabla.classList.remove('con-historial');
     return;
   }
@@ -246,10 +246,11 @@ async function toggleHistorial(indice, idEstanque) {
   fila.style.display = 'table-row';
   boton.textContent = '−';
   tabla.classList.add('con-historial');
+  document.getElementById(`fila-laguna-${indice}`).classList.add('abierta');
 
   const cargando = document.createElement('tr');
   cargando.className = 'fila-hist-dato';
-  cargando.innerHTML = '<td colspan="14" style="padding:0.8rem 1rem; background:#f4f5f7;">Cargando historial...</td>';
+  cargando.innerHTML = '<td colspan="14" class="hist-msg">Cargando historial...</td>';
   fila.after(cargando);
 
   try {
@@ -263,34 +264,34 @@ async function toggleHistorial(indice, idEstanque) {
     if (fila.style.display === 'none') return;
 
     if (dias.length === 0) {
-      cargando.innerHTML = '<td colspan="14" style="padding:0.8rem 1rem; background:#f4f5f7;"><em>Sin historial disponible.</em></td>';
+      cargando.innerHTML = '<td colspan="14" class="hist-msg"><em>Sin historial disponible.</em></td>';
       return;
     }
 
-    const c = 'padding:0.6rem 0.8rem; background:#f4f5f7; text-align:center;';
+    const c = '';
     const filasHtml = dias.map((d, k) => `
-      <tr class="fila-hist-dato" style="${k === 0 ? 'border-top:3px solid #93C5FD;' : ''}">
-        <td style="${c}"></td>
-        <td style="${c} white-space:nowrap; color:#475569; font-weight:600;">${formatearFecha(d.Fecha)}</td>
-        <td style="${c}">${d.Ajuste1 ? formatearNumero(d.Ajuste1) : '-'}</td>
-        <td style="${c}">${d.Ajuste2 ? formatearNumero(d.Ajuste2) : '-'}</td>
-        <td style="${c}">${formatearNumero(d.Racion)}</td>
-        <td style="${c}">${formatearNumero(d.LibrasConsumo)}</td>
-        <td style="${c}">${badgePorcentaje(d.Porcentaje)}</td>
-        <td style="${c}">${badgeEstado(d.LecturaMañana)}</td>
-        <td style="${c}">${badgeEstado(d.LecturaTarde)}</td>
-        <td style="${c}"></td>
-        <td class="col-extra" style="${c}">${badgeOxigenoManana(d.OxigenoManana)}</td>
-        <td class="col-extra" style="${c}">${badgeOxigenoNoche(d.OxigenoHora3)}</td>
-        <td class="col-extra" style="${c}">${badgeTemperatura(d.TemperaturaManana)}</td>
-        <td class="col-extra" style="${c}">${badgeTemperatura(d.TemperaturaTarde)}</td>
+      <tr class="fila-hist-dato${k === 0 ? ' primera' : ''}${k === dias.length - 1 ? ' ultima' : ''}">
+        <td></td>
+        <td class="hist-fecha">${formatearFecha(d.Fecha)}</td>
+        <td>${d.Ajuste1 ? formatearNumero(d.Ajuste1) : '-'}</td>
+        <td>${d.Ajuste2 ? formatearNumero(d.Ajuste2) : '-'}</td>
+        <td>${formatearNumero(d.Racion)}</td>
+        <td>${formatearNumero(d.LibrasConsumo)}</td>
+        <td>${badgePorcentaje(d.Porcentaje)}</td>
+        <td>${badgeEstado(d.LecturaMañana)}</td>
+        <td>${badgeEstado(d.LecturaTarde)}</td>
+        <td></td>
+        <td class="col-extra">${badgeOxigenoManana(d.OxigenoManana)}</td>
+        <td class="col-extra">${badgeOxigenoNoche(d.OxigenoHora3)}</td>
+        <td class="col-extra">${badgeTemperatura(d.TemperaturaManana)}</td>
+        <td class="col-extra">${badgeTemperatura(d.TemperaturaTarde)}</td>
       </tr>`).join('');
 
     cargando.insertAdjacentHTML('afterend', filasHtml);
     cargando.remove();
   } catch (err) {
     console.error('Error al cargar historial:', err);
-    cargando.innerHTML = '<td colspan="14" style="padding:0.8rem 1rem; background:#f4f5f7;"><em style="color:#b91c1c;">Error al cargar el historial.</em></td>';
+    cargando.innerHTML = '<td colspan="14" class="hist-msg"><em style="color:#b91c1c;">Error al cargar el historial.</em></td>';
   }
 }
 
