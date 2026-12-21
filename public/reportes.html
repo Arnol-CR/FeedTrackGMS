@@ -39,6 +39,23 @@
     #tabla-reporte tr.fila-hist-dato > td.hist-fecha { white-space: nowrap; font-weight: 600; color: #64748B; }
     #tabla-reporte tr.fila-hist-dato > td.hist-msg { text-align: left; padding: .8rem 1rem; }
     #tabla-reporte tr.fila-hist-dato.ultima > td { border-bottom: 2px solid #BFDBFE; }
+
+    /* Valores más pequeños: Ración y Consumo (todas las filas) */
+    #tabla-reporte tbody tr.fila-laguna > td:nth-child(5),
+    #tabla-reporte tbody tr.fila-laguna > td:nth-child(6) { font-size: .95rem !important; font-weight: 600 !important; }
+    #tabla-reporte tr.fila-hist-dato > td { font-size: .8rem !important; font-weight: 500 !important; }
+    #tabla-reporte tr.fila-hist-dato > td.hist-fecha { font-weight: 600 !important; }
+    /* Encabezados de O₂ / C° más compactos para que no se corten */
+    #tabla-reporte th.col-extra { font-size: .68rem; padding: .5rem .2rem; letter-spacing: 0; white-space: nowrap; }
+    #tabla-reporte td.col-extra { padding-left: .2rem; padding-right: .2rem; }
+
+    /* Panel de filtros plegable (Reporte de Ración) */
+    section.formulario > h2.titulo-plegable { cursor: pointer; user-select: none; display: flex; align-items: center; justify-content: space-between; margin-bottom: 0; }
+    section.formulario > h2.titulo-plegable .flecha { font-size: .8rem; color: #64748B; transition: transform .2s; }
+    section.formulario.plegada > h2.titulo-plegable .flecha { transform: rotate(180deg); }
+    section.formulario:not(.plegada) > h2.titulo-plegable { margin-bottom: .75rem; }
+    section.formulario.plegada > form,
+    section.formulario.plegada > #mensaje-reporte { display: none !important; }
   </style>
 </head>
 <body data-page="reportes">
@@ -110,10 +127,10 @@
       <col style="width:15%">  <!-- Lectura mañana -->
       <col style="width:15%">  <!-- Lectura tarde -->
       <col style="width:13%">  <!-- Ración día siguiente -->
-      <col class="col-extra" style="width:6%">  <!-- O2 mañana -->
-      <col class="col-extra" style="width:6%">  <!-- O2 noche -->
-      <col class="col-extra" style="width:6%">  <!-- C° mañana -->
-      <col class="col-extra" style="width:6%">  <!-- C° tarde -->
+      <col class="col-extra" style="width:7%">  <!-- O2 mañana -->
+      <col class="col-extra" style="width:7%">  <!-- O2 noche -->
+      <col class="col-extra" style="width:7%">  <!-- C° mañana -->
+      <col class="col-extra" style="width:7%">  <!-- C° tarde -->
     </colgroup>
     <thead>
       <tr>

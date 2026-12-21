@@ -651,3 +651,14 @@ async function copiarImagen() {
     document.body.removeChild(temp);
   }
 }
+
+// Panel "Reporte de Ración": clic en el título para ocultar / mostrar los filtros (se pliega hacia arriba)
+(function () {
+  const panel = document.querySelector('section.formulario');
+  const titulo = panel && panel.querySelector('h2');
+  if (!titulo) return;
+  titulo.classList.add('titulo-plegable');
+  titulo.title = 'Clic para ocultar / mostrar';
+  titulo.innerHTML = `<span>${titulo.textContent}</span><span class="flecha">▲</span>`;
+  titulo.addEventListener('click', () => panel.classList.toggle('plegada'));
+})();
