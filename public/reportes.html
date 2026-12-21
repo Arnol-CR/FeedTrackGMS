@@ -49,6 +49,10 @@
     #tabla-reporte th.col-extra { font-size: .68rem; padding: .5rem .2rem; letter-spacing: 0; white-space: nowrap; }
     #tabla-reporte td.col-extra { padding-left: .2rem; padding-right: .2rem; }
 
+    /* Columna % : la etiqueta no debe desbordarse a la siguiente columna */
+    #tabla-reporte tr > td:nth-child(7) { white-space: nowrap; }
+    #tabla-reporte tr > td:nth-child(7) > span { padding: .3rem .6rem !important; font-size: .85rem !important; display: inline-block; }
+
     /* Cuadros de Ajuste 1 y Ajuste 2 más grandes */
     #tabla-reporte input[id^="ajuste"] {
       min-width: 100px; font-size: 1.05rem !important; font-weight: 600; padding: .6rem .5rem !important;
@@ -123,15 +127,15 @@
   <table id="tabla-reporte">
     <colgroup>
       <col style="width:4%">   <!-- botón +/- -->
-      <col style="width:15%">  <!-- Laguna - Modo alimentación -->
+      <col style="width:13%">  <!-- Laguna - Modo alimentación -->
       <col style="width:11%">  <!-- Ajuste 1 -->
       <col style="width:11%">  <!-- Ajuste 2 -->
       <col style="width:8%">   <!-- Ración -->
       <col style="width:9%">   <!-- Libras consumo -->
-      <col style="width:7%">   <!-- % -->
+      <col style="width:11%">  <!-- % -->
       <col style="width:12%">  <!-- Lectura mañana -->
       <col style="width:12%">  <!-- Lectura tarde -->
-      <col style="width:13%">  <!-- Ración día siguiente -->
+      <col style="width:11%">  <!-- Ración día siguiente -->
       <col class="col-extra" style="width:7%">  <!-- O2 mañana -->
       <col class="col-extra" style="width:7%">  <!-- O2 noche -->
       <col class="col-extra" style="width:7%">  <!-- C° mañana -->
