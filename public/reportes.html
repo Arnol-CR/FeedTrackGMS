@@ -12,6 +12,13 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Columnas de O₂ y temperatura: solo visibles cuando hay una laguna con historial abierto */
+    #tabla-reporte .col-extra { display: none; }
+    #tabla-reporte.con-historial th.col-extra,
+    #tabla-reporte.con-historial td.col-extra { display: table-cell; }
+    #tabla-reporte.con-historial col.col-extra { display: table-column; }
+  </style>
 </head>
 <body data-page="reportes">
   <div class="app-shell">
@@ -82,6 +89,10 @@
       <col style="width:15%">  <!-- Lectura mañana -->
       <col style="width:15%">  <!-- Lectura tarde -->
       <col style="width:13%">  <!-- Ración día siguiente -->
+      <col class="col-extra" style="width:6%">  <!-- O2 mañana -->
+      <col class="col-extra" style="width:6%">  <!-- O2 noche -->
+      <col class="col-extra" style="width:6%">  <!-- C° mañana -->
+      <col class="col-extra" style="width:6%">  <!-- C° tarde -->
     </colgroup>
     <thead>
       <tr>
@@ -95,6 +106,10 @@
         <th>Lectura mañana</th>
         <th>Lectura tarde</th>
         <th>Ración día siguiente</th>
+        <th class="col-extra">O₂ mañana</th>
+        <th class="col-extra">O₂ noche</th>
+        <th class="col-extra">C° mañana</th>
+        <th class="col-extra">C° tarde</th>
       </tr>
     </thead>
     <tbody></tbody>

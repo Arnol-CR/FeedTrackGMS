@@ -202,32 +202,36 @@ function renderTabla(filas, mapaRacionesExistentes = {}, mapaAjustesExistentes =
           <span id="estado-racion-${i}" style="font-size:0.7rem; white-space:nowrap;"></span>
         </div>
       </td>
+      <td class="col-extra"></td><td class="col-extra"></td><td class="col-extra"></td><td class="col-extra"></td>
     </tr>
     <tr id="fila-historial-${i}" class="fila-historial" style="display:none;">
-      <td colspan="10" style="background:#f4f5f7; padding:0;">
-        <div id="contenido-historial-${i}" style="padding:1rem 2rem;">Cargando...</div>
-      </td>
+      <td colspan="14" style="padding:0; border:0; height:0;"></td>
     </tr>
   `;
   }).join('');
 }
 
 async function toggleHistorial(indice, idEstanque) {
-  const fila = document.getElementById(`fila-historial-${indice}`);
+  const fila = document.getElementById(`fila-historial-${indice}`);   // marcador (abierta / cerrada)
   const boton = document.getElementById(`btn-historial-${indice}`);
+  const tabla = document.getElementById('tabla-reporte');
   const abierta = fila.style.display !== 'none';
-
   const filasLaguna = tbody.querySelectorAll('tr.fila-laguna');
 
+  // Quita las filas de historial de TODAS las lagunas
+  const limpiarHistoriales = () => tbody.querySelectorAll('tr.fila-hist-dato').forEach(tr => tr.remove());
+
   if (abierta) {
+    limpiarHistoriales();
     fila.style.display = 'none';
     boton.textContent = '+';
-    // Volver a mostrar todas las lagunas
     filasLaguna.forEach(tr => { tr.style.display = ''; });
+    tabla.classList.remove('con-historial');
     return;
   }
 
-  // Ocultar las demás lagunas (y sus historiales) y dejar solo la seleccionada
+  // Ocultar las demás lagunas y dejar solo la seleccionada
+  limpiarHistoriales();
   filasLaguna.forEach(tr => {
     if (tr.id !== `fila-laguna-${indice}`) {
       tr.style.display = 'none';
@@ -241,9 +245,12 @@ async function toggleHistorial(indice, idEstanque) {
 
   fila.style.display = 'table-row';
   boton.textContent = '−';
+  tabla.classList.add('con-historial');
 
-  const contenido = document.getElementById(`contenido-historial-${indice}`);
-  contenido.innerHTML = 'Cargando...';
+  const cargando = document.createElement('tr');
+  cargando.className = 'fila-hist-dato';
+  cargando.innerHTML = '<td colspan="14" style="padding:0.8rem 1rem; background:#f4f5f7;">Cargando historial...</td>';
+  fila.after(cargando);
 
   try {
     const res = await fetch(`/api/reportes/historial?idEstanque=${idEstanque}&fecha=${inputFecha.value}`, {
@@ -252,53 +259,38 @@ async function toggleHistorial(indice, idEstanque) {
     await manejarRespuesta(res);
     const dias = await res.json();
 
+    // Si mientras cargaba se cerró o se abrió otra, no pintar
+    if (fila.style.display === 'none') return;
+
     if (dias.length === 0) {
-      contenido.innerHTML = '<em>Sin historial disponible.</em>';
+      cargando.innerHTML = '<td colspan="14" style="padding:0.8rem 1rem; background:#f4f5f7;"><em>Sin historial disponible.</em></td>';
       return;
     }
 
-    contenido.innerHTML = `
-      <div style="background:white; border-radius:8px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
-      <div style="padding:0.75rem 1rem 0; font-weight:600; color:#1E3A8A; font-size:0.85rem;">📅 Historial — últimos 6 días</div>  
-      <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
-        <thead>
-  <tr style="background:#DBEAFE; color:#1E3A8A;">
-    <th style="text-align:left; padding:0.4rem 0.8rem; font-size:0.75rem; background:#DBEAFE; color:#1E3A8A;">Fecha</th>
-    <th style="text-align:center; padding:0.4rem 0.8rem; font-size:0.75rem; background:#DBEAFE; color:#1E3A8A;">Consumo 100%/Ración</th>
-    <th style="text-align:center; padding:0.4rem 0.8rem; font-size:0.75rem; background:#DBEAFE; color:#1E3A8A;">%</th>
-    <th style="text-align:center; padding:0.4rem 0.8rem; font-size:0.75rem; background:#DBEAFE; color:#1E3A8A;">Ajuste 1</th>
-    <th style="text-align:center; padding:0.4rem 0.8rem; font-size:0.75rem; background:#DBEAFE; color:#1E3A8A;">Ajuste 2</th>
-    <th style="text-align:center; padding:0.4rem 0.8rem; font-size:0.75rem; background:#DBEAFE; color:#1E3A8A;">O₂ mañana</th>
-    <th style="text-align:center; padding:0.4rem 0.8rem; font-size:0.75rem; background:#DBEAFE; color:#1E3A8A;">O₂ Noche</th>
-    <th style="text-align:center; padding:0.4rem 0.8rem; font-size:0.75rem; background:#DBEAFE; color:#1E3A8A;">C° Mañana</th>
-    <th style="text-align:center; padding:0.4rem 0.8rem; font-size:0.75rem; background:#DBEAFE; color:#1E3A8A;">C° Tarde</th>
-    <th style="text-align:left; padding:0.4rem 0.8rem; font-size:0.75rem; background:#DBEAFE; color:#1E3A8A;">Lectura Mañana</th>
-    <th style="text-align:left; padding:0.4rem 0.8rem; font-size:0.75rem; background:#DBEAFE; color:#1E3A8A;">Lectura Tarde</th>
-  </tr>
-</thead>
-          <tbody>
-            ${dias.map((d, i) => `
-              <tr style="background:${i % 2 === 0 ? '#ffffff' : '#f8f9fb'};">
-                <td style="padding:0.6rem 0.8rem; white-space:nowrap;">${formatearFecha(d.Fecha)}</td>
-                <td style="text-align:center; padding:0.6rem 0.8rem; white-space:nowrap;">${formatearNumero(d.LibrasConsumo)} / ${formatearNumero(d.Racion)}</td>
-                <td style="text-align:center; padding:0.6rem 0.8rem;">${badgePorcentaje(d.Porcentaje)}</td>
-                <td style="text-align:center; padding:0.6rem 0.8rem;">${d.Ajuste1 ? formatearNumero(d.Ajuste1) : '-'}</td>
-                <td style="text-align:center; padding:0.6rem 0.8rem;">${d.Ajuste2 ? formatearNumero(d.Ajuste2) : '-'}</td>
-                <td style="text-align:center; padding:0.6rem 0.8rem;">${badgeOxigenoManana(d.OxigenoManana)}</td>
-                <td style="text-align:center; padding:0.6rem 0.8rem;">${badgeOxigenoNoche(d.OxigenoHora3)}</td>
-                <td style="text-align:center; padding:0.6rem 0.8rem;">${badgeTemperatura(d.TemperaturaManana)}</td>
-                <td style="text-align:center; padding:0.6rem 0.8rem;">${badgeTemperatura(d.TemperaturaTarde)}</td>
-                <td style="padding:0.6rem 0.8rem;">${badgeEstado(d.LecturaMañana)}</td>
-                <td style="padding:0.6rem 0.8rem;">${badgeEstado(d.LecturaTarde)}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      </div>
-    `;
+    const c = 'padding:0.6rem 0.8rem; background:#f4f5f7; text-align:center;';
+    const filasHtml = dias.map((d, k) => `
+      <tr class="fila-hist-dato" style="${k === 0 ? 'border-top:3px solid #93C5FD;' : ''}">
+        <td style="${c}"></td>
+        <td style="${c} white-space:nowrap; color:#475569; font-weight:600;">${formatearFecha(d.Fecha)}</td>
+        <td style="${c}">${d.Ajuste1 ? formatearNumero(d.Ajuste1) : '-'}</td>
+        <td style="${c}">${d.Ajuste2 ? formatearNumero(d.Ajuste2) : '-'}</td>
+        <td style="${c}">${formatearNumero(d.Racion)}</td>
+        <td style="${c}">${formatearNumero(d.LibrasConsumo)}</td>
+        <td style="${c}">${badgePorcentaje(d.Porcentaje)}</td>
+        <td style="${c}">${badgeEstado(d.LecturaMañana)}</td>
+        <td style="${c}">${badgeEstado(d.LecturaTarde)}</td>
+        <td style="${c}"></td>
+        <td class="col-extra" style="${c}">${badgeOxigenoManana(d.OxigenoManana)}</td>
+        <td class="col-extra" style="${c}">${badgeOxigenoNoche(d.OxigenoHora3)}</td>
+        <td class="col-extra" style="${c}">${badgeTemperatura(d.TemperaturaManana)}</td>
+        <td class="col-extra" style="${c}">${badgeTemperatura(d.TemperaturaTarde)}</td>
+      </tr>`).join('');
+
+    cargando.insertAdjacentHTML('afterend', filasHtml);
+    cargando.remove();
   } catch (err) {
     console.error('Error al cargar historial:', err);
-    contenido.innerHTML = '<em style="color:#b91c1c;">Error al cargar el historial.</em>';
+    cargando.innerHTML = '<td colspan="14" style="padding:0.8rem 1rem; background:#f4f5f7;"><em style="color:#b91c1c;">Error al cargar el historial.</em></td>';
   }
 }
 
@@ -544,7 +536,7 @@ function leerFilasVisibles() {
   const filas = [];
   document.querySelectorAll('#tabla-reporte > tbody > tr').forEach(tr => {
     // Salta las filas de historial (tienen colspan, no las de datos)
-    if (tr.querySelector('td[colspan]')) return;
+    if (tr.querySelector('td[colspan]') || tr.classList.contains('fila-hist-dato')) return;
 
     const c = tr.querySelectorAll('td');
     filas.push({
