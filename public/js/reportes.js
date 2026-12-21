@@ -161,7 +161,7 @@ function renderTabla(filas, mapaRacionesExistentes = {}, mapaAjustesExistentes =
       : '';
 
     return `
-    <tr>
+    <tr class="fila-laguna" id="fila-laguna-${i}">
       <td>
         <div style="display:flex; justify-content:center;">
   <button type="button" onclick="toggleHistorial(${i}, ${f.IdEstanque})"
@@ -203,7 +203,7 @@ function renderTabla(filas, mapaRacionesExistentes = {}, mapaAjustesExistentes =
         </div>
       </td>
     </tr>
-    <tr id="fila-historial-${i}" style="display:none;">
+    <tr id="fila-historial-${i}" class="fila-historial" style="display:none;">
       <td colspan="10" style="background:#f4f5f7; padding:0;">
         <div id="contenido-historial-${i}" style="padding:1rem 2rem;">Cargando...</div>
       </td>
@@ -217,11 +217,27 @@ async function toggleHistorial(indice, idEstanque) {
   const boton = document.getElementById(`btn-historial-${indice}`);
   const abierta = fila.style.display !== 'none';
 
+  const filasLaguna = tbody.querySelectorAll('tr.fila-laguna');
+
   if (abierta) {
     fila.style.display = 'none';
     boton.textContent = '+';
+    // Volver a mostrar todas las lagunas
+    filasLaguna.forEach(tr => { tr.style.display = ''; });
     return;
   }
+
+  // Ocultar las demás lagunas (y sus historiales) y dejar solo la seleccionada
+  filasLaguna.forEach(tr => {
+    if (tr.id !== `fila-laguna-${indice}`) {
+      tr.style.display = 'none';
+      const idx = tr.id.replace('fila-laguna-', '');
+      const filaHist = document.getElementById(`fila-historial-${idx}`);
+      const btn = document.getElementById(`btn-historial-${idx}`);
+      if (filaHist) filaHist.style.display = 'none';
+      if (btn) btn.textContent = '+';
+    }
+  });
 
   fila.style.display = 'table-row';
   boton.textContent = '−';
